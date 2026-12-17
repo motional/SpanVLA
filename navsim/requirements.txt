@@ -30,7 +30,7 @@ rtree
 scikit-learn==1.2.2
 scipy
 selenium
-setuptools==65.5.1
+setuptools==84.1.0
 Shapely>=2.0.0
 SQLAlchemy==1.4.27
 sympy
