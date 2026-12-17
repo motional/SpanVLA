@@ -1,0 +1,49 @@
+model:
+  use_cot: false
+  pretrained_model_path: ${QWEN_MODEL_PATH}
+  train_vision_backbone: false
+  train_lm_backbone: true
+  codebook_cache_path: ${SPANVLA_ROOT}/codebook_cache/agent_vocab.pkl
+  train_bridge_only: false
+  use_efficient_bridge: false
+  trajectory:
+    num_poses: 10
+    interval_length: 0.5
+    time_horizon: 5.0
+  tokens:
+    action_start_id: 151665
+    action_vocab_size: 2048
+    ignore_index: -100
+    assistant_id:
+    - 151644
+    - 77091
+  video:
+    min_pixels: 109760
+    max_pixels: 109760
+training:
+  batch_size: 1
+  learning_rate: 2.0e-05
+  epochs: 5
+  num_workers: 8
+  weight_decay: 0.01
+  lr_warmup_step: 500
+  lr_step_frequency: 1000
+  lr_step_gamma: 0.98
+  accumulate_grad_batches: 4
+  default_root_dir: ${SPANVLA_ROOT}/exp/sft
+data:
+  train:
+    json_dataset_path: ${SPANVLA_JSON_ROOT}/navtrain
+    sensor_data_path: ${SPANVLA_SENSOR_ROOT}/trainval
+  val:
+    json_dataset_path: ${SPANVLA_JSON_ROOT}/navval
+    sensor_data_path: ${SPANVLA_SENSOR_ROOT}/trainval
+inference:
+  batch_size: 1
+  num_workers: 4
+  seed: 42
+  sample:
+    max_length: 2048
+    temperature: 0.01
+    top_k: 0
+    top_p: 1.0

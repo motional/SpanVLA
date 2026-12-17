@@ -1,0 +1,104 @@
+model:
+  use_cot: false
+  pretrained_model_path: ${QWEN_MODEL_PATH}
+  sft_model_path: ${SFT_CHECKPOINT}
+  codebook_cache_path: ${SPANVLA_ROOT}/codebook_cache/agent_vocab.pkl
+  train_vision_backbone: false
+  train_lm_backbone: true
+  lora:
+    use: true
+    task_type: CAUSAL_LM
+    target_modules:
+    - q_proj
+    - v_proj
+    - k_proj
+    - o_proj
+    r: 32
+    alpha: 32
+    dropout: 0.1
+    bias: none
+  trajectory:
+    num_poses: 10
+    interval_length: 0.5
+    time_horizon: 5.0
+  tokens:
+    action_start_id: 151665
+    ignore_index: -100
+    assistant_id:
+    - 151644
+    - 77091
+  video:
+    min_pixels: 109760
+    max_pixels: 109760
+data:
+  train:
+    json_dataset_path: ${SPANVLA_JSON_ROOT}/navtrain
+    sensor_data_path: ${SPANVLA_SENSOR_ROOT}/trainval
+    metric_cache_path: ${SPANVLA_METRIC_CACHE_ROOT}/navtrain
+    shuffle_seed: 42
+training:
+  default_root_dir: ${SPANVLA_ROOT}/exp/rft
+  batch_size: 12
+  learning_rate: 1e-4
+  epochs: 5
+  num_workers: 8
+  weight_decay: 0.01
+  save_every_n_steps: 100
+  sample:
+    max_length: 2048
+    temperature: 1.0
+    top_k: 0.0
+    top_p: 0.95
+rl:
+  num_generations: 8
+  num_sampling_rounds: 1
+  kl_beta: 0.01
+  virtual_anchor: 1.0  # null disables the virtual reward
+  virtual_anchor_mode: all_zero
+  virtual_anchor_threshold: 1.0e-6
+  virtual_anchor_reward_cap: null
+  max_resample_attempts: 3
+  clip:
+    type: norm  # asy enables asymmetric policy ratio clipping
+    low: -0.2
+    high: 0.1
+  vision_share: true
+  empty_cache_each_generate: false
+  gen_batch_size: 8
+  reward:
+    sliding_window_size: 100
+    scale: 10
+    metric_cache_memo: 1
+    negative: {threshold_m: 2.5, weight: 5.0}
+    recovery: {threshold_m: 0.8, weight: 2.0}
+  cot_penalty:
+    coef: 0.002
+    center: 400.0
+    weight: 0.3
+  alignment:
+    use: true
+    penalty: 1.0
+    priority:
+    - left turn
+    - right turn
+    - change lane to left
+    - change lane to right
+    - decelerate
+    - accelerate
+    - straight
+    decision_markers:
+    - final action
+    - final decision
+    turn_heading_deg: 25.0
+    lane_change_lateral_m: 2.0
+    speed_change_mps: 2.0
+    stationary_speed_mps: 0.5
+inference:
+  batch_size: 1
+  num_workers: 4
+  seed: 42
+  sample:
+    max_length: 2048
+    temperature: 0.01
+    top_k: 0
+    top_p: 1.0

@@ -1,0 +1,13 @@
+--- a/navsim/planning/metric_caching/metric_cache_processor.py
++++ b/navsim/planning/metric_caching/metric_cache_processor.py
+@@ -162,6 +162,10 @@
+         detection_interpolators: Dict[str, StateInterpolator] = {}
+         for token, states_list in detection_tracks_states.items():
+             states = np.array(states_list, dtype=np.float64)
++            if len(states) == 1:
++                # Hold an isolated detection for one source sampling step.
++                states = np.concatenate([states, states.copy()])
++                states[1, 0] += resolution_step
+             detection_interpolators[token] = StateInterpolator(states)
+ 
+         # interpolate at 10Hz

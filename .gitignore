@@ -1,1 +1,16 @@
+env.sh
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
 .DS_Store
+checkpoints/
+data/
+dataset/
+exp/
+runs/
+*.ckpt
+*.safetensors
+*.log

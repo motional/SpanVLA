@@ -1,0 +1,75 @@
+model:
+  use_cot: false
+  pretrained_model_path: ${QWEN_MODEL_PATH}
+  codebook_cache_path: ${SPANVLA_ROOT}/codebook_cache/agent_vocab.pkl
+  use_efficient_bridge: true
+  efficient_bridge:
+    hidden_dim: 1024
+    num_heads: 8
+    num_queries: 10
+    sparse_layer_indices:
+    - 1
+    - 3
+    - 5
+    - 7
+    - 9
+    - 11
+    - 13
+    - 15
+    - 17
+    - 19
+    - 21
+    - 23
+    - 25
+    - 27
+    - 29
+    - 31
+    - 33
+    - 35
+    vlm_kv_dim: 256
+    proprio_dim: 3
+    proprio_history_len: 3
+    dropout: 0.1
+    action_space:
+      num_waypoints: 10
+      action_dim: 2
+      mean:
+      - 2.528878
+      - 0.102389
+      - 0.040082
+      std:
+      - 1.870004
+      - 0.694586
+      - 0.286555
+    flow_matching:
+      latent_dim: 512
+      history_noise_std: 0.1
+      x0_anchor_weight: 0.1
+      num_inference_steps: 5
+      timestep_max_freq: 100.0
+      num_fourier_feats: 20
+      t_min: 0.001
+      t_max: 1.0
+  trajectory:
+    num_poses: 10
+    interval_length: 0.5
+    time_horizon: 5.0
+  tokens:
+    action_start_id: 151665
+    action_vocab_size: 2048
+    ignore_index: -100
+    assistant_id:
+    - 151644
+    - 77091
+  video:
+    min_pixels: 109760
+    max_pixels: 109760
+inference:
+  batch_size: 1
+  num_workers: 4
+  seed: 42
+  sample:
+    max_length: 2048
+    temperature: 0.01
+    top_k: 0
+    top_p: 1.0
